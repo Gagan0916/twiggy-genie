@@ -1,0 +1,10 @@
+.venv/
+.env*
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+*.log
+.DS_Store
+.ruff_cache/
+rerun.json

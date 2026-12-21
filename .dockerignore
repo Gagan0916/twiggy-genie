@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!twiggy/
+!twiggy/**
+!data/
+!data/*.json
+**/__pycache__/
+**/*.pyc
