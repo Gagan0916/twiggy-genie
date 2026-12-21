@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fffdf9" />
+    <title>Twiggy Genie · Food delivery</title>
+    <link rel="icon" href="/static/genie.svg" />
+    <link rel="stylesheet" href="/static/ui.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"
+        ><span class="mark"><i data-icon="spark"></i></span>Twiggy <em>Genie</em></a
+      >
+      <button class="location" data-action="profile">
+        <i data-icon="pin"></i><span id="city">Bengaluru</span><i data-icon="down"></i>
+      </button>
+      <div class="stretch"></div>
+      <button class="headbutton" data-action="orders" aria-label="My orders">
+        <i data-icon="clock"></i><span>My orders</span>
+      </button>
+      <button class="account" data-action="account" aria-label="Account">
+        <i data-icon="user"></i><span id="account">Sign in</span>
+      </button>
+      <button class="mobile" id="mobileCart" data-action="cart" aria-label="Your cart">
+        <i data-icon="bag"></i><b id="count">0</b>
+      </button>
+    </header>
+    <main>
+      <section class="chat">
+        <div id="feed">
+          <div id="welcome">
+            <img class="genie" alt="" src="/static/genie.svg" />
+            <h1>What are you <em>craving?</em></h1>
+            <p>Tell me your mood, budget or favourite dish. I’ll find a match.</p>
+            <div class="suggestions">
+              <button data-prompt="Order something spicy under ₹300">
+                <img src="/static/paneer.jpg" alt="Paneer curry" /><strong>Something spicy</strong
+                ><small>Under ₹300 <i data-icon="diagonal"></i></small>
+              </button>
+              <button data-prompt="Order a quick South Indian bite in 30 minutes">
+                <img src="/static/dosa.jpg" alt="Dosa with chutney" /><strong>A quick bite</strong
+                ><small>Within 30 min <i data-icon="diagonal"></i></small>
+              </button>
+              <button data-prompt="Find me a dessert under ₹200">
+                <img src="/static/jamun.jpg" alt="Gulab jamun" /><strong>A sweet treat</strong
+                ><small>Under ₹200 <i data-icon="diagonal"></i></small>
+              </button>
+            </div>
+            <button id="surprise" data-prompt="Suggest a meal">
+              <i data-icon="shuffle"></i><span>Surprise me</span>
+            </button>
+          </div>
+          <div id="conversation" aria-live="polite"></div>
+        </div>
+        <div class="compose">
+          <form id="chatForm">
+            <textarea
+              id="input"
+              maxlength="500"
+              rows="1"
+              placeholder="Ask Genie to find your next meal…"
+              aria-label="Message Genie"
+              required
+            ></textarea>
+            <button type="button" id="mic" title="Speak your order" aria-label="Speak your order">
+              <i data-icon="mic"></i>
+            </button>
+            <button id="send" title="Send" aria-label="Send"><i data-icon="up"></i></button>
+          </form>
+          <div class="hint"><i data-icon="shield"></i> You’ll always review your cart before ordering.</div>
+        </div>
+      </section>
+      <div id="scrim" hidden data-action="closeCart"></div>
+      <aside id="panel">
+        <div class="carthead">
+          <i data-icon="bag"></i>
+          <h2>Your cart</h2>
+          <span class="badge" id="badge">0</span>
+          <div class="stretch"></div>
+          <button id="clear" data-action="clear" hidden>Clear</button
+          ><button class="mobile" data-action="closeCart" aria-label="Close cart">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div id="cart"></div>
+        <div class="prefs">
+          <div class="prefhead">
+            <h3>Food preferences</h3>
+            <button data-action="profile" class="link">Edit</button>
+          </div>
+          <div><i data-icon="leaf"></i> Diet <b id="diet"></b></div>
+          <div><i data-icon="wallet"></i> Budget <b id="budget"></b></div>
+          <div><i data-icon="shield"></i> Allergens <b id="allergy"></b></div>
+        </div>
+        <div class="bottom">
+          <span class="dot"></span> Simulated delivery
+          <div class="stretch"></div>
+          <button id="sound" aria-label="Read replies aloud" title="Read replies aloud">
+            <i data-icon="mute"></i>
+          </button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="dhead">
+        <h2 id="title"></h2>
+        <button data-action="close" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div id="body"></div>
+      <p id="problem" role="alert"></p>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
