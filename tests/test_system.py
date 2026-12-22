@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from tests.regressions import BoundaryChecks
 from twiggy import store
 from twiggy.catalog import DISH, REST
 from twiggy.main import app
@@ -25,7 +26,7 @@ TOOLS = {
 }
 
 
-class SystemTests(unittest.TestCase):
+class SystemTests(BoundaryChecks, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scratch = tempfile.TemporaryDirectory()
@@ -110,14 +111,14 @@ class SystemTests(unittest.TestCase):
 
     def test_filter_eta_and_menu(self):
         t = self.fresh(lat=REST["R001"].lat, lng=REST["R001"].lng, allergens=["peanut"])
-        args = dict(
-            cuisine="South Indian",
-            min_rating=4,
-            max_price=350,
-            max_eta_minutes=15,
-            veg=True,
-            min_spice=3,
-        )
+        args = {
+            "cuisine": "South Indian",
+            "min_rating": 4,
+            "max_price": 350,
+            "max_eta_minutes": 15,
+            "veg": True,
+            "min_spice": 3,
+        }
         results = self.tool(t, "search_restaurants", **args)["restaurants"]
         self.assertGreater(len(results), 0)
         rest = self.client.get(
