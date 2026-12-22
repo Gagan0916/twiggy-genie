@@ -49,28 +49,43 @@ function notify(text) {
   noticeTimer = setTimeout(() => ($("#notice").hidden = true), 4500);
 }
 const headers = () => ({ Authorization: "Bearer " + token, "Content-Type": "application/json" });
-async function api(path, method = "GET", body) {
+async function request(path, method, body) {
   const res = await fetch("/api/" + path, { headers: headers(), method, body: JSON.stringify(body) });
+  if (res.status === 401 && token && sessionStorage.getItem("twiggy") === token) {
+    sessionStorage.setItem("twiggy-expired", "1");
+    token = null;
+    saveToken(null);
+    throw Error("Session expired.");
+  }
+  return res;
+}
+async function api(path, method = "GET", body) {
+  const res = await request(path, method, body);
   const data = await res.json();
   if (!res.ok) throw Error(data.detail || "Could not complete that request.");
   return data;
 }
 async function stream(path, method, body, callback) {
-  const res = await fetch("/api/" + path, { headers: headers(), method, body: JSON.stringify(body) });
+  const res = await request(path, method, body);
   if (!res.ok) throw Error((await res.json()).detail);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buf = "";
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += value;
-    const blocks = buf.split("\n\n");
-    buf = blocks.pop();
-    for (const block of blocks) {
-      if (!block.startsWith("event: ")) continue;
-      const [kind, data] = block.slice(7).split("\ndata: ");
-      await callback(kind, JSON.parse(data));
+  try {
+    let buf = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const blocks = buf.split("\n\n");
+      buf = blocks.pop();
+      for (const block of blocks) {
+        if (!block.startsWith("event: ")) continue;
+        const [kind, data] = block.slice(7).split("\ndata: ");
+        await callback(kind, JSON.parse(data));
+      }
     }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
 }
 function cartView(c) {
@@ -85,7 +100,7 @@ function cartView(c) {
             i,
           ) => `<div class="line"><div class="row"><strong>${esc(i.name)}</strong><b>₹${i.subtotal}</b></div>
    <small>Spice ${i.spice_level}/5 · ${i.allergens.length ? "Contains " + esc(i.allergens.join(", ")) : "No listed allergens"}</small>
-   <div class="row"><div class="qty"><button aria-label="Decrease quantity" data-item="${i.id}" data-n="${i.quantity - 1}">−</button>${i.quantity}<button aria-label="Increase quantity" data-item="${i.id}" data-n="${i.quantity + 1}">+</button></div><small>₹${i.price} each</small></div></div>`,
+   <div class="row"><div class="qty"><button aria-label="Decrease quantity" data-item="${esc(i.id)}" data-n="${i.quantity - 1}">−</button>${i.quantity}<button aria-label="Increase quantity" data-item="${esc(i.id)}" data-n="${i.quantity + 1}">+</button></div><small>₹${i.price} each</small></div></div>`,
         )
         .join("") +
       `<div class="row"><h3>Total</h3><h2>₹${c.total}</h2></div><button class="primary" data-prompt="Review cart">Review cart</button>`
@@ -134,8 +149,8 @@ async function watch() {
           if (statuses.get(order.id) !== order.status && (!first || active)) {
             live("Order " + order.id.slice(-6) + " · " + order.status.toLowerCase().replaceAll("_", " "));
           }
-          statuses.set(order.id, order.status);
         }
+        statuses = new Map(data.orders.map(({ id, status }) => [id, status]));
         first = false;
       });
     } catch {
@@ -156,6 +171,7 @@ function speak(text) {
   speechSynthesis.speak(msg);
 }
 async function ask(text) {
+  if (!cart) return notify("Please wait for your cart to load.");
   if (busy || !text.trim()) return;
   busy = true;
   panel(false);
@@ -226,7 +242,11 @@ async function ask(text) {
                 `<button class="option" data-prompt="Option ${j + 1}"><span>${esc(d.name)}<small>${esc(d.restaurant_name)} · ${d.eta_minutes} min · ★ ${d.rating}</small></span><b>₹${d.price * data.quantity}</b></button>`,
             )
             .join("");
-        speak(data.text);
+        try {
+          speak(data.text);
+        } catch {
+          notify("Read aloud is unavailable.");
+        }
       }
       bottom();
     });
@@ -299,7 +319,7 @@ async function orders() {
               o,
             ) => `<div class="order"><small>${esc(o.order_id)} · ${esc(o.status.replaceAll("_", " "))}</small>
  <b>${esc(o.cart.restaurant_name)} · ₹${o.cart.total}</b><p>${esc(o.cart.items.map((i) => i.quantity + " × " + i.name).join(", "))}</p>
- <div class="row"><button class="secondary" data-prompt="Track ${o.order_id}">Track</button>${["PLACED", "ACCEPTED"].includes(o.status) ? `<button class="link" data-prompt="Cancel order ${o.order_id}">Cancel order</button>` : o.status === "DELIVERED" ? `<button class="link" data-prompt="Reorder ${o.order_id}">Order again</button>` : ""}</div></div>`,
+ <div class="row"><button class="secondary" data-prompt="Track ${esc(o.order_id)}">Track</button>${["PLACED", "ACCEPTED"].includes(o.status) ? `<button class="link" data-prompt="Cancel order ${esc(o.order_id)}">Cancel order</button>` : o.status === "DELIVERED" ? `<button class="link" data-prompt="Reorder ${esc(o.order_id)}">Order again</button>` : ""}</div></div>`,
           )
           .join("")
       : "<p>No orders yet. Your first confirmed order will appear here.</p>",
@@ -313,6 +333,7 @@ function saveToken(value) {
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-action],[data-item],[data-prompt]");
   if (!btn) return;
+  if (!cart) return notify("Please wait for your cart to load.");
   const { action, item, prompt, n } = btn.dataset;
   try {
     if (prompt) return await ask(prompt);
@@ -419,7 +440,12 @@ const Voice = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("#mic").onclick = () => {
   if (!Voice) return notify("Voice input is unavailable in this browser. You can type instead.");
   if (listening) return;
-  const r = new Voice();
+  let r;
+  try {
+    r = new Voice();
+  } catch {
+    return notify("Voice input is unavailable. You can type instead.");
+  }
   r.lang = "en-IN";
   r.onstart = () => {
     listening = true;
@@ -435,8 +461,17 @@ $("#mic").onclick = () => {
     input.focus();
     notify("Check your words, then press send.");
   };
-  r.onerror = () => notify("Could not hear you. Check your microphone permission.");
-  r.start();
+  r.onerror = () => {
+    r.onend();
+    notify("Could not hear you. Check your microphone permission.");
+  };
+  try {
+    listening = true;
+    r.start();
+  } catch {
+    r.onend();
+    notify("Voice input could not start. You can type instead.");
+  }
 };
 async function start() {
   const hour = Number(
@@ -459,11 +494,10 @@ async function start() {
       .token;
     sessionStorage.setItem("twiggy", token);
   }
-  try {
-    info(await api("profile"));
-  } catch (err) {
-    if (err.message.includes("bearer")) return saveToken(null);
-    throw err;
+  info(await api("profile"));
+  if (sessionStorage.getItem("twiggy-expired")) {
+    sessionStorage.removeItem("twiggy-expired");
+    notify("Your session expired. You’re now browsing as a guest. Sign in to resume.");
   }
   cartView(await api("cart"));
   if (cart.items.length) live("Welcome back. Review your cart to continue.");
