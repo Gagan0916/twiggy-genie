@@ -5,7 +5,7 @@ import secrets
 import time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import store
 from .catalog import (
@@ -14,7 +14,10 @@ from .catalog import (
     REST,
     Diet,
     Dish,
+    DishID,
+    Exclusion,
     Restaurant,
+    RestaurantID,
     normalize,
     restriction,
     travel,
@@ -26,17 +29,25 @@ class Filters(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field("", max_length=100)
     cuisine: str = Field("", max_length=60)
-    restaurant_id: str | None = None
-    city: str | None = None
+    restaurant_id: RestaurantID | None = None
+    city: str | None = Field(None, max_length=60)
+    dish_only: bool = False
+    sort_by: Literal["rating", "price", "eta"] = "rating"
     diet: Diet | None = None
     veg: bool | None = None
-    exclude_allergens: list[str] = Field(default_factory=list, max_length=24)
+    exclude_allergens: list[Exclusion] = Field(default_factory=list, max_length=24)
     min_rating: float = Field(0, ge=0, le=5)
     max_price: int | None = Field(None, ge=0)
     max_eta_minutes: int | None = Field(None, ge=0)
     min_spice: int = Field(0, ge=0, le=5)
     max_spice: int = Field(5, ge=0, le=5)
     limit: int = Field(10, ge=1, le=20)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.min_spice > self.max_spice:
+            raise ValueError("Minimum spice cannot exceed maximum spice.")
+        return self
 
 
 class Option(Dish):
@@ -74,7 +85,7 @@ class Limits(BaseModel):
     max_total: int | None = Field(None, ge=0)
     max_eta_minutes: int | None = Field(None, ge=0)
     diet: Diet | None = None
-    exclude_allergens: list[str] = Field(default_factory=list, max_length=24)
+    exclude_allergens: list[Exclusion] = Field(default_factory=list, max_length=24)
 
     def tighten(self, added):
         for key in ("max_total", "max_eta_minutes"):
@@ -129,18 +140,20 @@ class Placed(BaseModel):
 
 
 class Edit(Limits):
-    model_config = ConfigDict(extra="forbid")
-    dish_id: str
+    model_config = ConfigDict(extra="forbid", strict=True)
+    dish_id: DishID
     quantity: int = Field(1, ge=0, le=50, strict=True)
-    restaurant_id: str | None = None
-    replace_dish_id: str | None = None
+    restaurant_id: RestaurantID | None = None
+    replace_dish_id: DishID | None = None
     mode: Literal["add", "set"] = "add"
-    expected_revision: int | None = None
+    expected_revision: int | None = Field(None, ge=0)
 
 
 def options(p, r, f, minutes):
     exclusions = normalize(p.allergens + f.exclude_allergens)
     key = f.query.strip().casefold()
+    if key and not f.dish_only and any(key in s.casefold() for s in (r.name, r.cuisine, r.id)):
+        key = ""
     for d in MENUS[r.id]:
         if restriction(d, p.diet, exclusions) or (f.diet and restriction(d, f.diet, exclusions)):
             continue
@@ -153,15 +166,27 @@ def options(p, r, f, minutes):
         eta = d.prep_minutes + minutes
         if f.max_eta_minutes is not None and eta > f.max_eta_minutes:
             continue
-        if key and not any(key in s.casefold() for s in (r.name, r.cuisine, d.name, d.id, r.id)):
+        if key and key not in d.name.casefold() and key not in d.id.casefold():
             continue
-        yield Option(**d.model_dump(), eta_minutes=eta)
+        yield d
+
+
+def option(d, minutes):
+    return Option(**d.model_dump(), eta_minutes=d.prep_minutes + minutes)
 
 
 def search(uid, f):
     with connection() as db:
         p = profile(db, uid)
     results = []
+
+    def rank(d):
+        if f.sort_by == "price":
+            return (d.price, -d.rating, d.prep_minutes)
+        if f.sort_by == "eta":
+            return (d.prep_minutes, -d.rating, d.price)
+        return (-d.rating, d.prep_minutes, d.price)
+
     if f.city and f.city.casefold() != p.city.casefold():
         raise Rule("CITY: Change your delivery profile to search another city.")
     for r in REST.values():
@@ -172,19 +197,23 @@ def search(uid, f):
         if f.cuisine.casefold() not in r.cuisine.casefold():
             continue
         km, minutes = travel(p, r)
-        dishes = sorted(options(p, r, f, minutes), key=lambda d: (-d.rating, d.eta_minutes, d.price))
+        dishes = sorted(options(p, r, f, minutes), key=rank)
         if dishes:
             results.append(
                 Match(
                     **r.model_dump(),
                     distance_km=km,
                     travel_minutes=minutes,
-                    eta_minutes=min(d.eta_minutes for d in dishes),
+                    eta_minutes=minutes + min(d.prep_minutes for d in dishes),
                     min_price=min(d.price for d in dishes),
-                    dishes=dishes[:3],
+                    dishes=[option(d, minutes) for d in dishes[:3]],
                 )
             )
     results.sort(key=lambda m: (-m.rating, m.eta_minutes, m.min_price))
+    if f.sort_by == "price":
+        results.sort(key=lambda m: m.min_price)
+    elif f.sort_by == "eta":
+        results.sort(key=lambda m: m.eta_minutes)
     return Search(restaurants=results[: f.limit], city=p.city, budget=p.budget)
 
 
@@ -197,7 +226,7 @@ def menu(uid, restaurant_id):
     km, minutes = travel(p, r)
     return Menu(
         restaurant=r,
-        dishes=list(options(p, r, Filters(), minutes)),
+        dishes=[option(d, minutes) for d in options(p, r, Filters(), minutes)],
         travel_minutes=minutes,
         distance_km=km,
         deliverable=r.is_open and r.city == p.city,
@@ -270,7 +299,11 @@ def edit(uid, e):
     if e.restaurant_id and DISH[e.dish_id].restaurant_id != e.restaurant_id:
         raise Rule("RESTAURANT: Dish does not belong to this restaurant.")
     with connection(True) as db:
-        if e.expected_revision is not None and snapshot(db, uid).revision != e.expected_revision:
+        if (
+            e.expected_revision is not None
+            and db.execute("SELECT revision FROM users WHERE id=?", (uid,)).fetchone()[0]
+            != e.expected_revision
+        ):
             raise Rule("STALE: Your cart changed. Please review it.")
         current = quantities(db, uid)
         if e.replace_dish_id:
@@ -306,7 +339,7 @@ def reset(uid, new_profile=None):
         return snapshot(db, uid)
 
 
-def preview(uid, expected_revision=None):
+def preview(uid, expected_revision=None, *, session):
     with connection(True) as db:
         cart = snapshot(db, uid)
         if not cart.items:
@@ -315,8 +348,8 @@ def preview(uid, expected_revision=None):
             raise Rule("STALE: The cart changed. Review it again.")
         token, expires = secrets.token_urlsafe(32), int(time.time()) + 300
         db.execute(
-            "INSERT OR REPLACE INTO previews VALUES(?,?,?,?,?,1)",
-            (uid, store.digest(token), cart.revision, cart.model_dump_json(), expires),
+            "INSERT OR REPLACE INTO previews(uid,digest,revision,snapshot,expires,stage,session_digest) VALUES(?,?,?,?,?,1,?)",
+            (uid, store.digest(token), cart.revision, cart.model_dump_json(), expires, session),
         )
         return Preview(
             cart=cart,
@@ -327,10 +360,18 @@ def preview(uid, expected_revision=None):
         )
 
 
-def place(uid, confirmation_id):
+def place(uid, confirmation_id, *, session):
     with connection(True) as db:
         row = db.execute("SELECT * FROM previews WHERE uid=?", (uid,)).fetchone()
-        if not row or not hmac.compare_digest(row["digest"], store.digest(confirmation_id)):
+        live = db.execute(
+            "SELECT 1 FROM tokens WHERE uid=? AND digest=? AND expires>?", (uid, session, time.time())
+        ).fetchone()
+        if (
+            not live
+            or not row
+            or row["session_digest"] != session
+            or not hmac.compare_digest(row["digest"], store.digest(confirmation_id))
+        ):
             raise Rule("CONFIRMATION: Generate a fresh preview and confirm it first.")
         if row["expires"] <= time.time():
             raise Rule("EXPIRED: Your preview expired. Request a new preview.")

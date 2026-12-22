@@ -2,10 +2,11 @@
 
 import hashlib
 import hmac
-import json
+import math
 import os
 import secrets
 import sqlite3
+import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,7 +14,9 @@ from pathlib import Path
 from .catalog import Profile
 
 DB = Path(os.getenv("TWIGGY_DB", "twiggy.sqlite3"))
-STEP = max(0.1, float(os.getenv("TWIGGY_STEP_SECONDS", "20")))
+STEP = float(os.getenv("TWIGGY_STEP_SECONDS", "20"))
+if not math.isfinite(STEP) or STEP < 0.1:
+    raise ValueError("TWIGGY_STEP_SECONDS must be finite and at least 0.1")
 STATES = ("PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED")
 
 
@@ -60,14 +63,36 @@ def init():
           id TEXT PRIMARY KEY, uid INTEGER NOT NULL REFERENCES users(id), snapshot TEXT NOT NULL,
           created REAL NOT NULL, status TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS history ON orders(uid,created DESC);
+        CREATE INDEX IF NOT EXISTS active_orders ON orders(status,created,id)
+          WHERE status NOT IN ('CANCELLED','DELIVERED');
         """)
+        # Existing previews have no session binding. Require a new preview after upgrade.
+        db.execute("BEGIN IMMEDIATE")
+        if "session_digest" not in {r[1] for r in db.execute("PRAGMA table_info(previews)")}:
+            db.execute("ALTER TABLE previews ADD COLUMN session_digest TEXT")
 
 
 def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
+_HASH_SLOTS = threading.BoundedSemaphore(2)
+
+
+class Busy(Exception):
+    """Transient saturation, with no details about other accounts."""
+
+
 def password_hash(pw, salt=None):
+    if not _HASH_SLOTS.acquire(blocking=False):
+        raise Busy()
+    try:
+        return _derive_password(pw, salt)
+    finally:
+        _HASH_SLOTS.release()
+
+
+def _derive_password(pw, salt):
     salt = salt or secrets.token_hex(16)
     key = hashlib.scrypt(
         pw.encode(), salt=bytes.fromhex(salt), n=2**15, r=8, p=3, maxmem=64 * 1024 * 1024
@@ -123,20 +148,41 @@ def changed(db, uid):
     db.execute("DELETE FROM previews WHERE uid=?", (uid,))
 
 
-def dialog(uid, new=None):
-    with connection(new is not None) as db:
-        if new is not None:
-            db.execute("UPDATE users SET dialog=? WHERE id=?", (json.dumps(new), uid))
-        else:
-            return json.loads(db.execute("SELECT dialog FROM users WHERE id=?", (uid,)).fetchone()[0])
+def read_profile(uid):
+    with connection() as db:
+        return profile(db, uid)
+
+
+def event_state(uid, session):
+    """One short read transaction, including session validation, per poll."""
+    with connection() as db:
+        current = db.execute(
+            "SELECT revision FROM users JOIN tokens ON users.id=tokens.uid "
+            "WHERE tokens.uid=? AND tokens.digest=? AND tokens.expires>?",
+            (uid, session, time.time()),
+        ).fetchone()
+        if not current:
+            return None
+        orders = [
+            dict(row)
+            for row in db.execute(
+                "SELECT id,status FROM orders WHERE uid=? ORDER BY created DESC LIMIT 20", (uid,)
+            )
+        ]
+        return current[0], orders
 
 
 def simulate():
-    with connection(True) as db:
-        now = time.time()
+    now = time.time()
+    updates = []
+    with connection() as db:
         for row in db.execute(
             "SELECT id,created,status FROM orders WHERE status NOT IN ('CANCELLED','DELIVERED')"
         ):
             status = STATES[min(4, max(0, int((now - row["created"]) / STEP)))]
             if STATES.index(status) > STATES.index(row["status"]):
-                db.execute("UPDATE orders SET status=? WHERE id=?", (status, row["id"]))
+                updates.append((status, row["id"], row["status"]))
+    # If a cancellation won the race, leave its state alone. Idle ticks never reserve the writer.
+    if updates:
+        with connection(True) as db:
+            db.executemany("UPDATE orders SET status=? WHERE id=? AND status=?", updates)

@@ -3,7 +3,7 @@
 import json
 import math
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -53,10 +53,16 @@ def normalize(values):
     return sorted(result)
 
 
+Exclusion = Annotated[str, Field(min_length=1, max_length=40, pattern=r"\S")]
+DishID = Annotated[str, Field(pattern=r"^D[0-9]{4}$")]
+RestaurantID = Annotated[str, Field(pattern=r"^R[0-9]{3}$")]
+Name = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[^\x00-\x1f<>]+$")]
+
+
 class Profile(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
     diet: Diet = "veg"
-    allergens: list[str] = Field(default_factory=list, max_length=24)
+    allergens: list[Exclusion] = Field(default_factory=list, max_length=24)
     city: str = "Bengaluru"
     budget: int = Field(default=500, ge=1, le=100000)
     address: str = Field(default="City centre", min_length=1, max_length=200)
@@ -74,8 +80,6 @@ class Profile(BaseModel):
     @field_validator("allergens")
     @classmethod
     def normal(cls, values):
-        if any(len(v) > 40 for v in values):
-            raise ValueError("Allergen name is too long.")
         return normalize(values)
 
     @model_validator(mode="after")
@@ -86,38 +90,52 @@ class Profile(BaseModel):
 
 
 class Restaurant(BaseModel):
-    id: str
-    name: str
-    city: str
-    cuisine: str
-    lat: float
-    lng: float
-    rating: float
-    open_hours: str
+    model_config = ConfigDict(strict=True)
+    id: RestaurantID
+    name: Name
+    city: Name
+    cuisine: Name
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+    rating: float = Field(ge=0, le=5)
+    open_hours: Name
     is_open: bool
-    price_band: int
+    price_band: int = Field(ge=1, le=4)
 
 
 class Dish(BaseModel):
-    id: str
-    restaurant_id: str
-    name: str
+    model_config = ConfigDict(strict=True)
+    id: DishID
+    restaurant_id: RestaurantID
+    name: Name
     veg_type: Literal["veg", "egg", "nonveg"]
     jain_friendly: bool
-    spice_level: int
+    spice_level: int = Field(ge=0, le=5)
     allergens: list[str]
-    price: int
-    prep_minutes: int
-    rating: float
+    price: int = Field(gt=0)
+    prep_minutes: int = Field(ge=0)
+    rating: float = Field(ge=0, le=5)
+
+    @field_validator("allergens")
+    @classmethod
+    def known(cls, values):
+        if set(values) - ALLERGENS:
+            raise ValueError("Unknown catalogue allergen")
+        return values
 
 
 def load(name, schema):
     entries = json.loads((DATA / f"{name}.json").read_text(encoding="utf8"))
-    return {row["id"]: schema.model_validate(row) for row in entries}
+    result = {row["id"]: schema.model_validate(row) for row in entries}
+    if len(result) != len(entries):
+        raise ValueError("Duplicate catalogue identifier")
+    return result
 
 
 REST = load("restaurants", Restaurant)
 DISH = load("dishes", Dish)
+if any(r.city not in CENTERS for r in REST.values()):
+    raise ValueError("Unrecognized delivery city")
 MENUS = {r: [] for r in REST}
 for item in DISH.values():
     MENUS[item.restaurant_id].append(item)
