@@ -1,0 +1,200 @@
+{
+  "commit": "3a04db91beecabc88c0ace8793a308335a600d41",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "hash": "836b4bb78653e07b0a840faacc674421f831fa4c",
+      "match": true
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "hash": "c3375cffe9f27a87a9cc8f202b42cf912b706861",
+      "match": true
+    },
+    {
+      "path": ".gitignore",
+      "hash": "76df4f57524adfa891cec53489a13a921ea833a3",
+      "match": true
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "hash": "74c36d6b316f2c69f824b9331aeefa53d44bb5e0",
+      "match": true
+    },
+    {
+      "path": "compose.yaml",
+      "hash": "61e40e12ec420c1bafab57ddb91a9d566f45aba5",
+      "match": true
+    },
+    {
+      "path": "data/dishes.json",
+      "hash": "a095a7f36f78bd7006da1700f08bcaaadc126a2b",
+      "match": true
+    },
+    {
+      "path": "data/intents.json",
+      "hash": "c37278d2b24b344bfc1e8ac99db622870d8018bf",
+      "match": true
+    },
+    {
+      "path": "data/README.md",
+      "hash": "87f6f7b7365451ec0007b9d209a6c4caad6c201a",
+      "match": true
+    },
+    {
+      "path": "data/restaurants.json",
+      "hash": "85baac01776af2dd83307a91fe99a3a32decdde6",
+      "match": true
+    },
+    {
+      "path": "Dockerfile",
+      "hash": "2ff580063bd7b237abfe1e68ddcd23e6160eadd9",
+      "match": true
+    },
+    {
+      "path": "eval-results.json",
+      "hash": "e39b66af78b97ef9e424fa0eda24049a60866ab8",
+      "match": true
+    },
+    {
+      "path": "README.md",
+      "hash": "c0be2838052f0712f643f9169a516a33ffe68404",
+      "match": true
+    },
+    {
+      "path": "render.yaml",
+      "hash": "b19a203f97ea4f34015e9b7eb4d0748c508d03c9",
+      "match": true
+    },
+    {
+      "path": "requirements.txt",
+      "hash": "9f084e6cd94ada1dde31c06a63c2eca86182d023",
+      "match": true
+    },
+    {
+      "path": "run.command",
+      "hash": "15aa38a1e68d8fc0d30bb7c09c59e2c08899ebee",
+      "match": true
+    },
+    {
+      "path": "scripts/__init__.py",
+      "hash": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true
+    },
+    {
+      "path": "scripts/evaluate.py",
+      "hash": "e1edd84f3629ef5b68fbbfded0c2acd69aea17e6",
+      "match": true
+    },
+    {
+      "path": "scripts/inspector.sh",
+      "hash": "417b9d9ecbe7ac8511269ec3aad6b70aea03308f",
+      "match": true
+    },
+    {
+      "path": "tests/__init__.py",
+      "hash": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true
+    },
+    {
+      "path": "tests/test_system.py",
+      "hash": "b8c83c5e23a41f1d2768293f8fb3a97735ac9237",
+      "match": true
+    },
+    {
+      "path": "twiggy/__init__.py",
+      "hash": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true
+    },
+    {
+      "path": "twiggy/agent.py",
+      "hash": "83b9b22ba1eeb97eac3853fe883a7e3a733e096a",
+      "match": true
+    },
+    {
+      "path": "twiggy/catalog.py",
+      "hash": "3ba64bdd4e24ce636abe7fac3744f6f0568a57ed",
+      "match": true
+    },
+    {
+      "path": "twiggy/commerce.py",
+      "hash": "f391be2197662885bd2853bf5854be3c60a3c9ab",
+      "match": true
+    },
+    {
+      "path": "twiggy/language.py",
+      "hash": "cd189b98264c1b4beda66e4701a4eb77c28c3bcf",
+      "match": true
+    },
+    {
+      "path": "twiggy/main.py",
+      "hash": "3430a4194ea9f67028ea60a850239195db73b4a6",
+      "match": true
+    },
+    {
+      "path": "twiggy/protocol.py",
+      "hash": "6a14a32be872221c53aa79c0afadafd633b779d9",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/app.js",
+      "hash": "064d3e67988b3352d935d423b0a88068782bda41",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/bag.svg",
+      "hash": "77c1fa37ffccca545e2920de3c27c7dc64101463",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/dm.ttf",
+      "hash": "c672f98060af9b2c85fca704ebd5ad9a8717c1df",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/dosa.jpg",
+      "hash": "28f6bca2905dcf2507bcfa1c16838c6a2466e38a",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/genie.svg",
+      "hash": "f5849a77fe928e2d5e28a37ccc1e62dff57063f8",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/index.html",
+      "hash": "e78a69c6ce0d6fbbcaac2e969a762f66b7934a57",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/jamun.jpg",
+      "hash": "312ffec5c3cb5d23c0cead8f458f1eb7227adcaf",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/OFL.txt",
+      "hash": "a0eedfbf0df0e9ef2cc76bb0943bcde49c3b3a25",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/paneer.jpg",
+      "hash": "d300334fc79fd72ce08e4b815c30f86ae0f1a005",
+      "match": true
+    },
+    {
+      "path": "twiggy/static/ui.css",
+      "hash": "52cc97bb6ab14746764f7cd520f8c8b76ccde804",
+      "match": true
+    },
+    {
+      "path": "twiggy/store.py",
+      "hash": "6e30fcc2192258fae4b38b5587fa1829523c3e7a",
+      "match": true
+    },
+    {
+      "path": "WALKTHROUGH.md",
+      "hash": "2b16dd514b18df523ab079d544eed30884205d3b",
+      "match": true
+    }
+  ]
+}

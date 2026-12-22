@@ -1,0 +1,11 @@
+Chromium 158.0.8127.0
+PASS 1366 850 guest, layout, images
+PASS preferences and text round-trip
+PASS mocked speech draft, manual send, trace, read aloud and cart
+PASS checkout and cancellation
+PASS signup and logout
+PASS revoked session reconnect
+Chromium 158.0.8127.0
+PASS 390 844 guest, layout, images
+PASS mocked speech draft, manual send, trace, read aloud and cart
+PASS checkout and cancellation

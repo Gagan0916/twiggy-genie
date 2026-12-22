@@ -1,0 +1,644 @@
+{
+  "summary": {
+    "cases": 40,
+    "successes": 35,
+    "constraint_violations": 0,
+    "mean_calls": 3.775,
+    "mean_ms": 1232.6,
+    "p95_ms": 2458.4,
+    "model_cost_usd": 0
+  },
+  "cases": [
+    {
+      "id": 1,
+      "city": "Bengaluru",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 753.0,
+      "model_cost_usd": 0,
+      "reply": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 • ₹272 • 18 min to City centre, Bengaluru. Place this order? Reply yes or no."
+    },
+    {
+      "id": 2,
+      "city": "Mumbai",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 960.8,
+      "model_cost_usd": 0,
+      "reply": "1 × Sprouts Chaat (Special) from Tadka Co 86 • ₹483 • 27 min to City centre, Mumbai. Place this order? Reply yes or no."
+    },
+    {
+      "id": 3,
+      "city": "Chennai",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 433.5,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Chennai that avoids shellfish within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 4,
+      "city": "Delhi",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 266.7,
+      "model_cost_usd": 0,
+      "reply": "What are you in the mood for – something spicy, mild, or sweet?"
+    },
+    {
+      "id": 5,
+      "city": "Pune",
+      "outcome": "budget",
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 576.1,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t find that group order in Pune within ₹400. Any total above ₹2,000 needs two confirmations. Would you like a different dish or quantity?"
+    },
+    {
+      "id": 6,
+      "city": "Bengaluru",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 307.8,
+      "model_cost_usd": 0,
+      "reply": "I can’t find Spice House 7 in Bengaluru. Could you check the restaurant name?"
+    },
+    {
+      "id": 7,
+      "city": "Bengaluru",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1129.7,
+      "model_cost_usd": 0,
+      "reply": "1 × Idli Sambar (Combo) from Chaat Hub 1 • ₹343 • 45 min to City centre, Bengaluru. Place this order? Reply yes or no."
+    },
+    {
+      "id": 8,
+      "city": "Mumbai",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 847.0,
+      "model_cost_usd": 0,
+      "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 • ₹462 • 36 min to City centre, Mumbai. Place this order? Reply yes or no."
+    },
+    {
+      "id": 9,
+      "city": "Delhi",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1197.7,
+      "model_cost_usd": 0,
+      "reply": "1 × Jeera Rice (Large) from Spice Junction 105 • ₹228 • 32 min to City centre, Delhi. Place this order? Reply yes or no."
+    },
+    {
+      "id": 10,
+      "city": "Hyderabad",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 1700.9,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Hyderabad that avoids soy within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 11,
+      "city": "Pune",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 717.0,
+      "model_cost_usd": 0,
+      "reply": "Which dish would you like me to change?"
+    },
+    {
+      "id": 12,
+      "city": "Chennai",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 1358.5,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Chennai that avoids egg within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 13,
+      "city": "Bengaluru",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 2221.1,
+      "model_cost_usd": 0,
+      "reply": "1 × Fruit Custard from Desi Cafe 55 • ₹100 • 37 min to City centre, Bengaluru. Place this order? Reply yes or no."
+    },
+    {
+      "id": 14,
+      "city": "Mumbai",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 3434.4,
+      "model_cost_usd": 0,
+      "reply": "1 × Veg Manchurian (Regular) from Chaat Darbar 92 • ₹228 • 36 min to City centre, Mumbai. Place this order? Reply yes or no."
+    },
+    {
+      "id": 15,
+      "city": "Delhi",
+      "outcome": "alternative",
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 2458.4,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t find chicken biryani within your limits in Delhi. Would you like one of these instead?"
+    },
+    {
+      "id": 16,
+      "city": "Hyderabad",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 4727.4,
+      "model_cost_usd": 0,
+      "reply": "1 × Idli Sambar (Large) from Dosa Darbar 58 • ₹272 • 47 min to City centre, Hyderabad. Place this order? Reply yes or no."
+    },
+    {
+      "id": 17,
+      "city": "Pune",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 2148.9,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Pune that avoids soy within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 18,
+      "city": "Chennai",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 905.1,
+      "model_cost_usd": 0,
+      "reply": "Which dish would you like me to change?"
+    },
+    {
+      "id": 19,
+      "city": "Bengaluru",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 1401.2,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Bengaluru that avoids egg within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 20,
+      "city": "Mumbai",
+      "outcome": "unavailable",
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 1034.3,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Mumbai that avoids tree_nut within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 21,
+      "city": "Delhi",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1520.5,
+      "model_cost_usd": 0,
+      "reply": "1 × Veg Manchurian (Combo) from Dosa Junction 51 • ₹228 • 24 min to City centre, Delhi. Place this order? Reply yes or no."
+    },
+    {
+      "id": 22,
+      "city": "Hyderabad",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1938.1,
+      "model_cost_usd": 0,
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) from Royal Corner 4 • ₹456 • 46 min to City centre, Hyderabad. Place this order? Reply yes or no."
+    },
+    {
+      "id": 23,
+      "city": "Pune",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 972.5,
+      "model_cost_usd": 0,
+      "reply": "1 × Jeera Rice from Spice Express 89 • ₹341 • 29 min to City centre, Pune. Place this order? Reply yes or no."
+    },
+    {
+      "id": 24,
+      "city": "Chennai",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 420.6,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Chennai that avoids soy within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 25,
+      "city": "Bengaluru",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 547.6,
+      "model_cost_usd": 0,
+      "reply": "Which dish would you like me to change?"
+    },
+    {
+      "id": 26,
+      "city": "Mumbai",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 1321.4,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Mumbai that avoids egg within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 27,
+      "city": "Delhi",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 2426.1,
+      "model_cost_usd": 0,
+      "reply": "1 × Gulab Jamun (Combo) from Sweet Co 111 • ₹100 • 45 min to City centre, Delhi. Place this order? Reply yes or no."
+    },
+    {
+      "id": 28,
+      "city": "Hyderabad",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1812.9,
+      "model_cost_usd": 0,
+      "reply": "1 × Idli Sambar (Large) from Dosa Darbar 58 • ₹272 • 47 min to City centre, Hyderabad. Place this order? Reply yes or no."
+    },
+    {
+      "id": 29,
+      "city": "Pune",
+      "outcome": "alternative",
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 821.0,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t find chicken biryani within your limits in Pune. Would you like one of these instead?"
+    },
+    {
+      "id": 30,
+      "city": "Chennai",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1515.2,
+      "model_cost_usd": 0,
+      "reply": "1 × Medu Vada (Special) from Tiffin Junction 90 • ₹341 • 21 min to City centre, Chennai. Place this order? Reply yes or no."
+    },
+    {
+      "id": 31,
+      "city": "Bengaluru",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 477.6,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Bengaluru that avoids soy within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 32,
+      "city": "Mumbai",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 332.5,
+      "model_cost_usd": 0,
+      "reply": "Which dish would you like me to change?"
+    },
+    {
+      "id": 33,
+      "city": "Delhi",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 1176.4,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Delhi that avoids egg within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 34,
+      "city": "Hyderabad",
+      "outcome": "unavailable",
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 736.1,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Hyderabad that avoids tree_nut within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 35,
+      "city": "Pune",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1252.9,
+      "model_cost_usd": 0,
+      "reply": "1 × Schezwan Fried Rice (Combo) from Grill Cafe 59 • ₹231 • 47 min to City centre, Pune. Place this order? Reply yes or no."
+    },
+    {
+      "id": 36,
+      "city": "Chennai",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 920.7,
+      "model_cost_usd": 0,
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 • ₹456 • 48 min to City centre, Chennai. Place this order? Reply yes or no."
+    },
+    {
+      "id": 37,
+      "city": "Bengaluru",
+      "outcome": "preview",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "latency_ms": 1398.9,
+      "model_cost_usd": 0,
+      "reply": "1 × Idli Sambar (Combo) from Chaat Hub 1 • ₹343 • 45 min to City centre, Bengaluru. Place this order? Reply yes or no."
+    },
+    {
+      "id": 38,
+      "city": "Mumbai",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "latency_ms": 368.2,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Mumbai that avoids soy within your limits. Would you like to try a different dish?"
+    },
+    {
+      "id": 39,
+      "city": "Delhi",
+      "outcome": "clarify",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "latency_ms": 240.5,
+      "model_cost_usd": 0,
+      "reply": "Which dish would you like me to change?"
+    },
+    {
+      "id": 40,
+      "city": "Hyderabad",
+      "outcome": "unavailable",
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 526.4,
+      "model_cost_usd": 0,
+      "reply": "I couldn’t verify a match in Hyderabad that avoids egg within your limits. Would you like to try a different dish?"
+    }
+  ]
+}

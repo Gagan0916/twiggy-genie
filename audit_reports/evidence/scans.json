@@ -1,0 +1,184 @@
+{
+  "before": {
+    "exit_codes": [
+      "ruff=1",
+      "bandit=1",
+      "pipcheck=0",
+      "pipaudit=1"
+    ],
+    "runtime": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "cffi": "2.1.1",
+      "click": "8.5.1",
+      "cryptography": "51.0.1",
+      "fastapi": "0.141.1",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "httpx-sse": "0.4.3",
+      "idna": "3.22",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "mcp": "1.29.0",
+      "pycparser": "3.12",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "pydantic-settings": "2.16.4",
+      "pyjwt": "2.15.1",
+      "python-dotenv": "1.2.4",
+      "python-multipart": "0.0.37",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.9.1",
+      "sse-starlette": "4.0.1",
+      "starlette": "1.11.2",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "uvicorn": "0.52.1"
+    },
+    "advisories": [
+      {
+        "id": "CVE-2026-59951",
+        "aliases": [
+          "GHSA-84m7-p3x7-pcfv"
+        ],
+        "fix_versions": [
+          "1.30.0",
+          "2.2.0"
+        ],
+        "package": "mcp"
+      },
+      {
+        "id": "CVE-2026-116685",
+        "aliases": [
+          "GHSA-5h93-6whr-6q8j"
+        ],
+        "fix_versions": [
+          "1.30.0",
+          "2.2.0"
+        ],
+        "package": "mcp"
+      },
+      {
+        "id": "CVE-2026-116684",
+        "aliases": [
+          "GHSA-w4fh-qvv9-3v23"
+        ],
+        "fix_versions": [
+          "1.30.0",
+          "2.2.0"
+        ],
+        "package": "mcp"
+      },
+      {
+        "id": "CVE-2026-116686",
+        "aliases": [
+          "GHSA-rwrf-2pqf-9j8j"
+        ],
+        "fix_versions": [
+          "1.30.0",
+          "2.2.0"
+        ],
+        "package": "mcp"
+      },
+      {
+        "id": "CVE-2026-115563",
+        "aliases": [
+          "GHSA-qx49-fqc8-xw99"
+        ],
+        "fix_versions": [
+          "1.30.0",
+          "2.2.0"
+        ],
+        "package": "mcp"
+      }
+    ],
+    "ruff": [
+      "C408",
+      "C408",
+      "C408",
+      "C408",
+      "SIM102",
+      "SIM102",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "B008",
+      "SIM117"
+    ],
+    "bandit": [
+      {
+        "filename": "twiggy/protocol.py",
+        "line_number": 18,
+        "test_id": "B104",
+        "issue_severity": "MEDIUM",
+        "issue_text": "Possible binding to all interfaces."
+      }
+    ]
+  },
+  "after": {
+    "exit_codes": [
+      "ruff=0",
+      "bandit=0",
+      "pipcheck=0",
+      "pipaudit=0"
+    ],
+    "runtime": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "cffi": "2.1.1",
+      "click": "8.5.1",
+      "cryptography": "51.0.1",
+      "fastapi": "0.141.1",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "httpx-sse": "0.4.3",
+      "idna": "3.22",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "mcp": "1.30.0",
+      "pycparser": "3.12",
+      "pydantic": "2.13.4",
+      "pydantic-core": "2.46.4",
+      "pydantic-settings": "2.16.4",
+      "pyjwt": "2.15.1",
+      "python-dotenv": "1.2.4",
+      "python-multipart": "0.0.37",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.9.1",
+      "sse-starlette": "4.0.1",
+      "starlette": "1.11.2",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "uvicorn": "0.52.1"
+    },
+    "advisories": [],
+    "ruff": [],
+    "bandit": []
+  },
+  "windows_marker_only": [
+    {
+      "name": "pywin32",
+      "version": "312",
+      "vulns": []
+    }
+  ],
+  "final_hashed_input_count": 31
+}

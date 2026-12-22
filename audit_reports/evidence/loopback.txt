@@ -1,0 +1,11 @@
+PASS startup and seed integrity
+PASS MCP requires bearer
+PASS initial SSE state
+PASS SDK handshake and discovery
+PASS search
+PASS menu
+PASS preview before simulated test approval
+PASS placement and tracking
+PASS cancellation
+PASS pushed state change
+PASS logout closes SSE and revokes access

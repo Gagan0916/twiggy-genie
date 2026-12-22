@@ -1,0 +1,30 @@
+{
+  "plan": [
+    "SCAN orders"
+  ],
+  "simulate": {
+    "samples": 60,
+    "p50_ms": 4.5342,
+    "p95_ms": 6.9339,
+    "mean_cpu_ms": 4.8718
+  },
+  "search": {
+    "samples": 60,
+    "p50_ms": 6.1791,
+    "p95_ms": 16.9252,
+    "mean_cpu_ms": 7.6433
+  },
+  "cart": {
+    "samples": 60,
+    "p50_ms": 0.3364,
+    "p95_ms": 6.3194,
+    "mean_cpu_ms": 1.5885
+  },
+  "token": {
+    "samples": 60,
+    "p50_ms": 0.1579,
+    "p95_ms": 1.6096,
+    "mean_cpu_ms": 0.525
+  },
+  "peak_rss_kib_linux": 34588
+}

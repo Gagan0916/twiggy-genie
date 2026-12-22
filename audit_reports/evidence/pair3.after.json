@@ -1,0 +1,30 @@
+{
+  "plan": [
+    "SCAN orders USING COVERING INDEX active_orders"
+  ],
+  "simulate": {
+    "samples": 60,
+    "p50_ms": 0.2268,
+    "p95_ms": 0.9824,
+    "mean_cpu_ms": 0.4501
+  },
+  "search": {
+    "samples": 60,
+    "p50_ms": 1.6651,
+    "p95_ms": 3.7173,
+    "mean_cpu_ms": 2.3324
+  },
+  "cart": {
+    "samples": 60,
+    "p50_ms": 0.2765,
+    "p95_ms": 6.0025,
+    "mean_cpu_ms": 1.0725
+  },
+  "token": {
+    "samples": 60,
+    "p50_ms": 0.1858,
+    "p95_ms": 0.888,
+    "mean_cpu_ms": 0.3746
+  },
+  "peak_rss_kib_linux": 34912
+}
