@@ -140,17 +140,17 @@ def score(case, c):
         if orders:
             violations |= inspect(case, orders[0]["cart"])
     elapsed = round((time.perf_counter() - start) * 1000, 1)
-    return dict(
-        id=case["id"],
-        city=p["city"],
-        outcome=kind,
-        success=bool(success and not violations),
-        violations=sorted(violations),
-        calls=calls,
-        latency_ms=elapsed,
-        model_cost_usd=0,
-        reply=first["text"],
-    )
+    return {
+        "id": case["id"],
+        "city": p["city"],
+        "outcome": kind,
+        "success": bool(success and not violations),
+        "violations": sorted(violations),
+        "calls": calls,
+        "latency_ms": elapsed,
+        "model_cost_usd": 0,
+        "reply": first["text"],
+    }
 
 
 def main():
@@ -171,15 +171,15 @@ def main():
                 flush=True,
             )
     ms = sorted(r["latency_ms"] for r in rows)
-    summary = dict(
-        cases=len(rows),
-        successes=sum(r["success"] for r in rows),
-        constraint_violations=sum(len(r["violations"]) for r in rows),
-        mean_calls=round(statistics.mean(len(r["calls"]) for r in rows), 3),
-        mean_ms=round(statistics.mean(ms), 1),
-        p95_ms=ms[int(0.95 * len(ms)) - 1],
-        model_cost_usd=0,
-    )
+    summary = {
+        "cases": len(rows),
+        "successes": sum(r["success"] for r in rows),
+        "constraint_violations": sum(len(r["violations"]) for r in rows),
+        "mean_calls": round(statistics.mean(len(r["calls"]) for r in rows), 3),
+        "mean_ms": round(statistics.mean(ms), 1),
+        "p95_ms": ms[int(0.95 * len(ms)) - 1],
+        "model_cost_usd": 0,
+    }
     print(summary)
     Path(args.out).write_text(
         json.dumps({"summary": summary, "cases": rows}, ensure_ascii=False, indent=2) + "\n",
