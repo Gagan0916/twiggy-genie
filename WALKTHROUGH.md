@@ -14,7 +14,7 @@ To demonstrate edits, use a new ₹1,200 vegetarian cart in Bengaluru. Ask “or
 
 ## 3. Explain why the confirmation ID lives in code
 
-A prompt alone cannot serialize two competing checkouts or reject an expired approval. The server binds the preview to the user, cart revision, snapshot, five-minute deadline and approval stage. A cart edit invalidates it. SQLite checks and consumes the approval in the same transaction that creates the order. The replay test sends four competing requests and checks that exactly one order exists.
+A prompt alone cannot serialize two competing checkouts or reject an expired approval. The server binds the preview to the user, issuing session, cart revision, snapshot, five-minute deadline and approval stage. A cart edit invalidates it. SQLite checks and consumes the approval in the same transaction that creates the order. The replay test sends four competing requests and checks that exactly one order exists.
 
 For the high-value demo, clear the cart, set the budget to ₹3,000 and order 7 D0001. The ₹2,401 total triggers two separate approvals. The first yes rotates the ID, and the second yes completes checkout. An external assistant still has to collect the human's answers.
 

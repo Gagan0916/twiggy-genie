@@ -4,6 +4,10 @@ Order simulated meals by chat or from an MCP client. The server loads the India 
 
 **Stack** · Python 3.12, FastAPI, the official MCP Python SDK, Pydantic, SQLite, browser JavaScript and server-sent events.
 
+## Audit revision · 22 December 2026
+
+Read the [assessment](audit_reports/FINAL_PROJECT_ASSESSMENT.md), [test record](audit_reports/TEST_RESULTS.md) and [release checklist](audit_reports/REMEDIATION_CHECKLIST.md). This build targets simulated orders. External clients must obtain human approval themselves. Keep the same bearer from preview through placement. A restart loses pending Genie prompts. Request a fresh preview after upgrading or changing sessions. Back up existing SQLite storage before the additive migration.
+
 ## Start locally
 
 Run these commands in the project folder on macOS or Linux with Python 3.12 installed.
@@ -11,8 +15,8 @@ Run these commands in the project folder on macOS or Linux with Python 3.12 inst
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn twiggy.main:app --host 127.0.0.1 --port 8000
+python -m pip install --require-hashes -r requirements.txt
+python -m uvicorn twiggy.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 On Windows PowerShell, create the environment with `py -3.12 -m venv .venv` and replace the activation line with `.\.venv\Scripts\Activate.ps1`. You can also run `docker compose up --build` with Docker installed.
@@ -54,7 +58,7 @@ For an interactive test run `npx --yes @modelcontextprotocol/inspector@2.20.0`. 
 
 | Tool | Example input | Effect |
 | --- | --- | --- |
-| search_restaurants | `{"cuisine":"South Indian","min_rating":4,"max_price":350,"max_eta_minutes":40,"veg":true}` | Search open local options. Optional query, diet, restaurant_id, exclude_allergens, min_spice and max_spice |
+| search_restaurants | `{"cuisine":"South Indian","min_rating":4,"max_price":350,"max_eta_minutes":40,"veg":true}` | Search open local options. Use sort_by with rating, price or eta. Set dish_only to match the query against dish names and IDs only |
 | get_menu | `{"restaurant_id":"R001"}` | Profile-compatible dishes, distance, travel time and deliverability |
 | add_to_cart | `{"dish_id":"D0001","quantity":1}` | Add, set a quantity with mode set, remove with zero or swap using replace_dish_id. Optional max_total and exclusions remain active for the cart |
 | view_cart | `{}` | Items, revision, address, ETA and total |
@@ -69,7 +73,7 @@ The approved order stages are PLACED → ACCEPTED → PREPARING → OUT_FOR_DELI
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | /api/signup, /api/login, /api/logout | Email and password, at least 10 characters. Signup accepts a nested profile |
+| POST | /api/signup, /api/login, /api/logout | Signup and login use email and a 10–128 character password. Signup accepts a nested profile. Logout takes a bearer and no body |
 | POST | /api/eval/token | Fresh test profile and token |
 | GET, PUT | /api/profile | Read or replace delivery preferences |
 | GET | /api/restaurants, /api/restaurants/{id}/menu | Search and menu |
@@ -80,22 +84,28 @@ The approved order stages are PLACED → ACCEPTED → PREPARING → OUT_FOR_DELI
 | POST | /api/chat | Send a JSON text field, receive SSE tool, result, delta and done events |
 | GET | /api/events | Authenticated SSE stream of cart revisions and order updates |
 
+Use application/json for nonempty REST bodies. Keep requests within 65,536 bytes. Do not send unknown MCP arguments. One chat and up to three event streams can run per account.
+
 Only signup, login and token creation are public under /api. The server checks bearer credentials on /mcp even for initialization. It returns MCP tool errors for rejected actions. REST rule failures use HTTP 409, invalid bodies use 422, and missing or expired credentials use 401.
 
 ## Run the tests and benchmark
 
-The system tests create a temporary database. Start the service separately for the evaluation. In a second terminal activate the same virtual environment, leave the optional model disabled, and run the following commands.
+The system tests and `python -m scripts.verify_local` each create a temporary database. The latter checks all eight MCP tools over a real loopback socket. Start the service separately for the evaluation. In a second terminal activate the same virtual environment, leave the optional model disabled, and run the following commands.
 
 ```bash
 python -m unittest discover -v
 python -m scripts.evaluate --base http://127.0.0.1:8000 --out rerun.json
 ```
 
-The local test run passed **14 of 14** system tests. MCP Inspector CLI 2.20.0 also connected to the HTTP endpoint, discovered the tools and verified the add and preview flow. A browser smoke test covered a cart preview, explicit confirmation, order history, cancellation and a city change.
+The audited version passed **37 of 37** automated tests. The original local test run passed **14 of 14** system tests. MCP Inspector CLI 2.20.0 also connected to the HTTP endpoint, discovered the tools and verified the add and preview flow. A browser smoke test covered a cart preview, explicit confirmation, order history, cancellation and a city change.
+
+### Post-audit evaluation
+
+The [new run](audit_reports/evidence/eval.after.json) scored 35/40 with zero detected violations and 3.775 mean tool calls. Mean elapsed time was 742.3 ms and p95 was 1,252.1 ms. Model charges were US$0. Runs on different hosts are not comparable speed tests.
 
 ### Recorded evaluation
 
-The committed [evaluation results](eval-results.json) contain every case, response, tool sequence, latency and violations. The default local policy ran all 40 supplied requests. Several requests repeat across cities. This sample score gives no guarantee about hidden tasks.
+The original [evaluation results](eval-results.json) contain every case, response, tool sequence, latency and violations. The default local policy ran all 40 supplied requests. Several requests repeat across cities. This sample score gives no guarantee about hidden tasks.
 
 | Metric | Result |
 | --- | ---: |
@@ -120,16 +130,17 @@ Case 6 names Spice House 7, while the dataset calls R007 Dosa Junction 7. The ag
 
 ## Deployment and configuration
 
-The Dockerfile serves the entire application on one port. Use a single running process, persistent writable SQLite storage, HTTPS and a reverse proxy that streams SSE without buffering. The included Compose file mounts /state. The Render blueprint requests a paid service with persistent storage. Review provider pricing before provisioning. No cloud deployment is required to run the local demo.
+The Dockerfile serves the entire application on one port. Use a single running process, persistent writable SQLite storage, HTTPS and a reverse proxy that streams SSE without buffering. The included Compose file mounts /state. The demo blueprint uses Render Free and manual redeploys. Its local SQLite state can disappear on idle spin-down, restart or redeploy. Use synthetic test accounts and addresses. After a cold start, get a fresh token if the previous session is unavailable. No cloud deployment is required to run the local demo.
 
 | Variable | Default or use |
 | --- | --- |
 | PORT | Container port, default 8000 |
 | TWIGGY_DB | Local file twiggy.sqlite3, or the file on the mounted volume in Docker |
 | TWIGGY_STEP_SECONDS | Seconds between lifecycle steps, default 20 |
+| TWIGGY_HOSTS | Optional comma-separated exact Host values including ports. Include the loopback health probe when configured. Internal ASGI calls use twiggy.internal |
 | TWIGGY_ORIGINS | Optional comma-separated list of extra exact origins accepted by the server |
 | GENIE_API_KEY, GENIE_MODEL | Optional OpenAI-compatible search interpretation for unrecognized text |
-| GENIE_BASE_URL | Optional model API root, default https://api.openai.com/v1 |
+| GENIE_BASE_URL | Trusted HTTPS model API root without credentials, query or fragment. Default https://api.openai.com/v1 |
 
 With the optional model enabled, an unrecognized message can be sent to that provider. The model can only propose a search. The app shows options for the user to choose. Model-enabled runs and actual microphone hardware were outside the recorded test run. The local parser has limited support for complex mixed-language requests. Restaurant availability and ingredient checks rely on the supplied labels. This demo performs no real food orders or payments.
 

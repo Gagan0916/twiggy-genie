@@ -2,13 +2,9 @@ services:
   - type: web
     name: twiggy-genie
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
-    numInstances: 1
-    disk:
-      name: twiggy-data
-      mountPath: /var/data
-      sizeGB: 1
+    autoDeployTrigger: "off"
     envVars:
       - key: TWIGGY_DB
-        value: /var/data/twiggy.sqlite3
+        value: /state/twiggy.sqlite3

@@ -29,14 +29,14 @@ flowchart TD
 
 | Store | Purpose |
 | --- | --- |
-| users | One row per account or isolated guest. Profile, revision, current dialogue state and optional credentials |
+| users | One row per account or isolated guest. Profile, revision, legacy dialogue column and optional credentials |
 | tokens | SHA-256 digest of an opaque 256-bit random bearer token, owner, expiry. Sessions last 24 hours |
 | cart | Unique user and dish pair, quantity 1 to 50. One restaurant per cart |
 | cart_limits | Extra diet, exclusions, ETA and spending limits. They only tighten until the cart empties |
-| previews | One live confirmation per user, digest, revision, serialized cart, deadline and stage |
+| previews | One live confirmation per user, session digest, ID digest, revision, serialized cart, deadline and stage |
 | orders | Owner, random order ID, immutable cart snapshot, creation time and current state |
 
-Passwords use scrypt with a separate random salt per account. Browser tokens are kept in session storage. The web conversation keeps its pending opaque ID inside the user's dialogue state so it can redeem it on a subsequent turn. Treat the database and backups as private. Login, signup and guest account creation have per-process request limits. Protect a public deployment with HTTPS and suitable upstream rate limits. The required eval endpoint creates fresh isolated identities and cannot log in to an existing account.
+Passwords use scrypt with a separate random salt per account. Browser tokens are kept in session storage. The web agent holds pending IDs in a process-local map keyed by the session digest. It expires dialogue after five minutes of inactivity, evicts beyond 2,048 entries, and loses it on restart. The database independently checks a fixed five-minute deadline and the active issuing session. Older unbound previews require a new review. Treat the database and backups as private. Login, signup and guest account creation have per-process request limits. Protect a public deployment with HTTPS and suitable upstream rate limits. The required eval endpoint creates fresh isolated identities and cannot log in to an existing account.
 
 ## Selection and pricing
 
@@ -44,7 +44,7 @@ The search is scoped to open restaurants in the profile city. The profile diet a
 
 Travel takes the ceiling of the great-circle distance in kilometres multiplied by 60 and divided by 25 km/h. The profile can supply coordinates. Otherwise the app uses a fixed city-centre pin. A street address is a delivery label and is never sent to a geocoder. A restaurant's displayed minimum ETA is its fastest qualifying dish. A full cart uses the maximum prep time plus travel, assuming parallel cooking. Only dataset prices count toward the total. There are no hidden fees. The seed's is_open field is authoritative. Opening hours are informational.
 
-Search returns up to three matching dishes per restaurant. The menu exposes the full set compatible with the profile, including price. A menu from another city can be inspected but cannot be added. Stored profile constraints always apply to writes. Search-only filters are stateless. External assistants should also pass temporary limits to add_to_cart. Genie does that for explicit meal budgets, diet, allergens and ETA.
+Search returns up to three matching dishes per restaurant. The sort_by values rating, price and eta apply before this cutoff. dish_only limits text to dish names and IDs. The menu exposes the full set compatible with the profile, including price. A menu from another city can be inspected but cannot be added. Stored profile constraints always apply to writes. Search-only filters are stateless. External assistants should also pass temporary limits to add_to_cart. Genie does that for explicit meal budgets, diet, allergens and ETA.
 
 ## Deciding whether to act
 
@@ -75,6 +75,6 @@ External clients are responsible for showing the preview and asking the human. A
 
 ## Operations
 
-The simulator advances an order one step every 20 seconds by default, catches up after restarts and never moves a cancelled or delivered order. Cancellation ends when preparation starts. The event stream polls local state once per second. One process and one persistent volume are intended. A horizontally scaled version would need shared coordination for chat turns, rate limits and status events.
+The simulator advances an order one step every 20 seconds by default, catches up after restarts and never moves a cancelled or delivered order. Cancellation ends when preparation starts. Each event stream validates its session and polls local state once per second in one read transaction. The simulator uses a partial index and only writes state changes with a current-status guard. Health reports failure for a stopped worker, a tick older than 15 seconds or unavailable storage. One process and one persistent volume are intended. A horizontally scaled version would need shared coordination for chat turns, rate limits and status events.
 
 This is a simulated ordering service. No payments, restaurant integrations, real-world dispatch, password recovery or account verification are included. Accumulated guest data needs retention controls before long-running production use.
